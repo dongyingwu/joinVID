@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Left clip frame -->
+    <path
+        android:fillColor="#38BDF8"
+        android:pathData="M24,36c0,-3.3 2.7,-6 6,-6h20c3.3,0 6,2.7 6,6v36c0,3.3 -2.7,6 -6,6H30c-3.3,0 -6,-2.7 -6,-6V36z" />
+    <!-- Right joined clip frame -->
+    <path
+        android:fillColor="#FF4E45"
+        android:pathData="M52,42c0,-3.3 2.7,-6 6,-6h20c3.3,0 6,2.7 6,6v24c0,3.3 -2.7,6 -6,6H58c-3.3,0 -6,-2.7 -6,-6V42z" />
+    <!-- Play triangle centered -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M45,42l22,12l-22,12z" />
+</vector>
