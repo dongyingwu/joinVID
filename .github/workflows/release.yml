@@ -2,18 +2,9 @@ name: Build & Release
 
 on:
   push:
-    branches:
-      - main
-    tags:
-      - 'v*'
-      - 'V*'
-      - '[0-9]*.[0-9]*'
+    branches: [main]
+    tags: ['v*']
   workflow_dispatch:
-    inputs:
-      release_tag:
-        description: 'Optional release tag to publish/update (e.g. v1.0.1). Leave blank for build-only.'
-        required: false
-        type: string
 
 permissions:
   contents: write
@@ -69,26 +60,16 @@ jobs:
 
       - name: Prepare release assets & checksums
         id: meta
-        env:
-          INPUT_TAG: ${{ inputs.release_tag }}
         run: |
           mkdir -p release-assets
-          TARGET_TAG=""
           if [[ "${GITHUB_REF}" == refs/tags/* ]]; then
-            TARGET_TAG="${GITHUB_REF_NAME}"
-          elif [ -n "${INPUT_TAG}" ]; then
-            TARGET_TAG="${INPUT_TAG}"
-          fi
-
-          if [ -n "${TARGET_TAG}" ]; then
-            CLEAN_VER="$(echo "${TARGET_TAG}" | sed -E 's/^[vV]\.?//')"
-            LABEL="v${CLEAN_VER}"
-            echo "publish_release=true" >> "$GITHUB_OUTPUT"
-            echo "target_tag=${TARGET_TAG}" >> "$GITHUB_OUTPUT"
+            TAG="${GITHUB_REF_NAME}"
           else
-            LABEL="${GITHUB_REF_NAME}-${GITHUB_RUN_NUMBER}"
-            echo "publish_release=false" >> "$GITHUB_OUTPUT"
+            TAG="v1.0.0"
           fi
+          CLEAN_VER="$(echo "${TAG}" | sed -E 's/^[vV]\.?//')"
+          LABEL="v${CLEAN_VER}"
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
 
           if [ "${{ steps.signing.outputs.signed }}" = "true" ]; then
             cp app/build/outputs/apk/release/app-release.apk "release-assets/joinVID-${LABEL}-release.apk"
@@ -107,13 +88,14 @@ jobs:
           path: release-assets/*
 
       - name: Publish GitHub Release
-        if: steps.meta.outputs.publish_release == 'true'
         uses: softprops/action-gh-release@v3
         with:
-          tag_name: ${{ steps.meta.outputs.target_tag }}
-          files: release-assets/*
+          tag_name: ${{ steps.meta.outputs.tag }}
+          name: joinVID ${{ steps.meta.outputs.tag }}
+          target_commitish: ${{ github.sha }}
           generate_release_notes: true
           make_latest: true
+          files: release-assets/*
 
       - name: Clean up signing files
         if: always()
