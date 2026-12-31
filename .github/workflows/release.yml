@@ -6,7 +6,14 @@ on:
       - main
     tags:
       - 'v*'
+      - 'V*'
+      - '[0-9]*.[0-9]*'
   workflow_dispatch:
+    inputs:
+      release_tag:
+        description: 'Optional release tag to publish/update (e.g. v1.0.1). Leave blank for build-only.'
+        required: false
+        type: string
 
 permissions:
   contents: write
@@ -34,7 +41,7 @@ jobs:
       - name: Make gradlew executable
         run: chmod +x gradlew
 
-      - name: Prepare signing keystore (if secrets are configured)
+      - name: Prepare signing keystore
         id: signing
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
@@ -53,7 +60,7 @@ jobs:
           EOF
             echo "signed=true" >> "$GITHUB_OUTPUT"
           else
-            echo "::warning::Release signing secrets not configured; building unsigned APK/AAB. Add KEYSTORE_BASE64, KEYSTORE_PASSWORD, KEY_ALIAS, and KEY_PASSWORD in repository Secrets."
+            echo "::warning::Release signing secrets not configured; building unsigned APK/AAB."
             echo "signed=false" >> "$GITHUB_OUTPUT"
           fi
 
@@ -61,19 +68,34 @@ jobs:
         run: ./gradlew assembleRelease bundleRelease --no-daemon
 
       - name: Prepare release assets & checksums
+        id: meta
+        env:
+          INPUT_TAG: ${{ inputs.release_tag }}
         run: |
           mkdir -p release-assets
-          if [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
-            TAG="${GITHUB_REF_NAME}"
-          else
-            TAG="${GITHUB_REF_NAME}-${GITHUB_RUN_NUMBER}"
+          TARGET_TAG=""
+          if [[ "${GITHUB_REF}" == refs/tags/* ]]; then
+            TARGET_TAG="${GITHUB_REF_NAME}"
+          elif [ -n "${INPUT_TAG}" ]; then
+            TARGET_TAG="${INPUT_TAG}"
           fi
-          if [ "${{ steps.signing.outputs.signed }}" = "true" ]; then
-            cp app/build/outputs/apk/release/app-release.apk "release-assets/joinVID-${TAG}-release.apk"
-            cp app/build/outputs/bundle/release/app-release.aab "release-assets/joinVID-${TAG}-release.aab"
+
+          if [ -n "${TARGET_TAG}" ]; then
+            CLEAN_VER="$(echo "${TARGET_TAG}" | sed -E 's/^[vV]\.?//')"
+            LABEL="v${CLEAN_VER}"
+            echo "publish_release=true" >> "$GITHUB_OUTPUT"
+            echo "target_tag=${TARGET_TAG}" >> "$GITHUB_OUTPUT"
           else
-            cp app/build/outputs/apk/release/app-release-unsigned.apk "release-assets/joinVID-${TAG}-unsigned.apk"
-            cp app/build/outputs/bundle/release/app-release.aab "release-assets/joinVID-${TAG}-unsigned.aab"
+            LABEL="${GITHUB_REF_NAME}-${GITHUB_RUN_NUMBER}"
+            echo "publish_release=false" >> "$GITHUB_OUTPUT"
+          fi
+
+          if [ "${{ steps.signing.outputs.signed }}" = "true" ]; then
+            cp app/build/outputs/apk/release/app-release.apk "release-assets/joinVID-${LABEL}-release.apk"
+            cp app/build/outputs/bundle/release/app-release.aab "release-assets/joinVID-${LABEL}-release.aab"
+          else
+            cp app/build/outputs/apk/release/app-release-unsigned.apk "release-assets/joinVID-${LABEL}-unsigned.apk"
+            cp app/build/outputs/bundle/release/app-release.aab "release-assets/joinVID-${LABEL}-unsigned.aab"
           fi
           (cd release-assets && sha256sum * > SHA256SUMS.txt)
           cat release-assets/SHA256SUMS.txt
@@ -85,9 +107,10 @@ jobs:
           path: release-assets/*
 
       - name: Publish GitHub Release
-        if: startsWith(github.ref, 'refs/tags/v')
+        if: steps.meta.outputs.publish_release == 'true'
         uses: softprops/action-gh-release@v3
         with:
+          tag_name: ${{ steps.meta.outputs.target_tag }}
           files: release-assets/*
           generate_release_notes: true
           make_latest: true
