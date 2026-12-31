@@ -468,6 +468,7 @@ data class JoinUiState(
     val editingClipIndex: Int? = null,
     val frameOption: FrameOption = FrameOption.FIRST_VIDEO,
     val languageCode: String? = null,
+    val themeId: String = "dark",
     val audioLevelMode: AudioLevelMode = AudioLevelMode.AUTO_EVEN,
     val preset: QualityPreset = QualityPreset.COMPACT,
     val codec: VideoCodecOption = VideoCodecOption.H264,

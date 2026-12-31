@@ -46,10 +46,12 @@ import androidx.compose.material.icons.rounded.ArrowDropDown
 import androidx.compose.material.icons.rounded.AspectRatio
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.DarkMode
 import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.material.icons.rounded.FileDownload
+import androidx.compose.material.icons.rounded.LightMode
 import androidx.compose.material.icons.rounded.Movie
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Share
@@ -131,6 +133,8 @@ import com.joinvid.app.ui.theme.AccentCyan
 import com.joinvid.app.ui.theme.AccentGreen
 import com.joinvid.app.ui.theme.AccentRed
 import com.joinvid.app.ui.theme.AppBg
+import com.joinvid.app.ui.theme.LocalJoinPalette
+import com.joinvid.app.ui.theme.OnAccent
 import com.joinvid.app.ui.theme.SurfaceCard
 import com.joinvid.app.ui.theme.SurfaceElevated
 import com.joinvid.app.ui.theme.SurfaceStroke
@@ -245,6 +249,7 @@ private fun JoinAppContent(
             prevClip = state.clips.getOrNull(editingIdx - 1),
             nextClip = state.clips.getOrNull(editingIdx + 1),
             reference = reference,
+            onToggleTheme = { viewModel.toggleTheme() },
             onDone = { startMs, endMs, adjustments, after, before ->
                 viewModel.applyClipEdits(
                     index = editingIdx,
@@ -328,6 +333,14 @@ private fun JoinAppContent(
                     }
                 },
                 actions = {
+                    val isDarkTheme = LocalJoinPalette.current.option.isDark
+                    IconButton(onClick = { viewModel.toggleTheme() }) {
+                        Icon(
+                            imageVector = if (isDarkTheme) Icons.Rounded.LightMode else Icons.Rounded.DarkMode,
+                            contentDescription = if (isDarkTheme) "Light theme" else "Dark theme",
+                            tint = AccentCyan
+                        )
+                    }
                     if (!state.isExporting) {
                         Surface(
                             shape = RoundedCornerShape(9.dp),
@@ -1106,7 +1119,7 @@ private fun FrameEditorScreen(
                     text = strings.exportVideosButton(clips.size),
                     fontSize = 16.sp,
                     fontWeight = FontWeight.SemiBold,
-                    color = Color.White,
+                    color = OnAccent,
                     maxLines = 1
                 )
             }
@@ -1236,8 +1249,8 @@ private fun InteractiveVideoFrame(
             val showCenterV = abs(clip.transform.panX) < 0.005f
             val showCenterH = abs(clip.transform.panY) < 0.005f
             if (showCenterV || showCenterH) {
+                val guideColor = AccentCyan.copy(alpha = 0.28f)
                 Canvas(modifier = Modifier.fillMaxSize()) {
-                    val guideColor = AccentCyan.copy(alpha = 0.28f)
                     if (showCenterV) {
                         drawLine(
                             color = guideColor,
@@ -1623,7 +1636,7 @@ private fun JoinExportDialog(
                         shape = RoundedCornerShape(12.dp),
                         colors = ButtonDefaults.buttonColors(containerColor = AccentRed)
                     ) {
-                        Text(strings.exportMp4Button, fontWeight = FontWeight.SemiBold, color = Color.White)
+                        Text(strings.exportMp4Button, fontWeight = FontWeight.SemiBold, color = OnAccent)
                     }
                 }
             }

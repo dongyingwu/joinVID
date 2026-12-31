@@ -45,6 +45,8 @@ import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Compare
 import androidx.compose.material.icons.rounded.Contrast
 import androidx.compose.material.icons.rounded.ContentCut
+import androidx.compose.material.icons.rounded.DarkMode
+import androidx.compose.material.icons.rounded.LightMode
 import androidx.compose.material.icons.rounded.Movie
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.RestartAlt
@@ -109,6 +111,8 @@ import com.joinvid.app.ui.theme.AccentAmber
 import com.joinvid.app.ui.theme.AccentCyan
 import com.joinvid.app.ui.theme.AccentRed
 import com.joinvid.app.ui.theme.AppBg
+import com.joinvid.app.ui.theme.LocalJoinPalette
+import com.joinvid.app.ui.theme.OnAccent
 import com.joinvid.app.ui.theme.SurfaceCard
 import com.joinvid.app.ui.theme.SurfaceElevated
 import com.joinvid.app.ui.theme.SurfaceStroke
@@ -135,6 +139,7 @@ fun EditClipScreen(
     prevClip: VideoClip?,
     nextClip: VideoClip?,
     reference: ReferenceSpec,
+    onToggleTheme: () -> Unit,
     onDone: (
         trimStartMs: Long,
         trimEndMs: Long?,
@@ -259,6 +264,14 @@ fun EditClipScreen(
                     }
                 },
                 actions = {
+                    val isDarkTheme = LocalJoinPalette.current.option.isDark
+                    IconButton(onClick = onToggleTheme) {
+                        Icon(
+                            imageVector = if (isDarkTheme) Icons.Rounded.LightMode else Icons.Rounded.DarkMode,
+                            contentDescription = if (isDarkTheme) "Light theme" else "Dark theme",
+                            tint = AccentCyan
+                        )
+                    }
                     Button(
                         onClick = {
                             onDone(
@@ -276,7 +289,7 @@ fun EditClipScreen(
                             .padding(end = 10.dp)
                             .height(36.dp)
                     ) {
-                        Text(strings.done, fontWeight = FontWeight.SemiBold, color = Color.White, fontSize = 14.sp)
+                        Text(strings.done, fontWeight = FontWeight.SemiBold, color = OnAccent, fontSize = 14.sp)
                     }
                 }
             )

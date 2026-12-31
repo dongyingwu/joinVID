@@ -1,5 +1,7 @@
 # joinVID
 
+English | [简体中文](README.zh-CN.md)
+
 A simple, privacy-friendly, offline Android app for framing, trimming, color-adjusting, and joining videos into a single compact, YouTube-ready MP4.
 
 [![Release](https://img.shields.io/github/v/release/dongyingwu/joinVID)](https://github.com/dongyingwu/joinVID/releases)
@@ -8,11 +10,11 @@ A simple, privacy-friendly, offline Android app for framing, trimming, color-adj
 
 ## Screenshots (English Interface)
 
-| Main Editor | Edit Clip (Trim / Adjust / Transition) | Export Options |
-| :---: | :---: | :---: |
-| ![joinVID Main Editor](docs/screenshots/editor.jpg) | ![joinVID Edit Clip](docs/screenshots/edit-clip.jpg) | ![joinVID Export Dialog](docs/screenshots/export-dialog.jpg) |
+| Main Editor (Dark) | Main Editor (Light) | Edit Clip (Trim / Adjust / Transition) | Export Options |
+| :---: | :---: | :---: | :---: |
+| ![joinVID Main Editor Dark](docs/screenshots/editor.jpg) | ![joinVID Main Editor Light](docs/screenshots/editor-light.jpg) | ![joinVID Edit Clip](docs/screenshots/edit-clip.jpg) | ![joinVID Export Dialog](docs/screenshots/export-dialog.jpg) |
 
-*UI preview images illustrating the English dark-theme interface. The app also includes a built-in English / 中文 language toggle in the top bar.*
+*UI preview images illustrating the Dark and Light themes (matching SeeTone). The app includes built-in **Dark / Light** theme and **English / 中文** language toggles in the top bar.*
 
 ## Features
 

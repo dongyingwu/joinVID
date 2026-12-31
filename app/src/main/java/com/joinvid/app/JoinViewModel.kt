@@ -23,6 +23,7 @@ import com.joinvid.app.model.VideoClip
 import com.joinvid.app.model.VideoCodecOption
 import com.joinvid.app.ui.AppLanguage
 import com.joinvid.app.ui.AppStrings
+import com.joinvid.app.ui.theme.AppThemeOption
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -34,8 +35,14 @@ class JoinViewModel(application: Application) : AndroidViewModel(application) {
 
     private val prefs = application.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
     private val initialLanguage = AppLanguage.fromCode(prefs.getString(KEY_LANGUAGE, null))
+    private val initialTheme = AppThemeOption.fromId(prefs.getString(KEY_THEME, null))
     private val engine = VideoJoinEngine(application)
-    private val _uiState = MutableStateFlow(JoinUiState(languageCode = initialLanguage.code))
+    private val _uiState = MutableStateFlow(
+        JoinUiState(
+            languageCode = initialLanguage.code,
+            themeId = initialTheme.id
+        )
+    )
     val uiState: StateFlow<JoinUiState> = _uiState.asStateFlow()
 
     init {
@@ -48,6 +55,13 @@ class JoinViewModel(application: Application) : AndroidViewModel(application) {
         prefs.edit().putString(KEY_LANGUAGE, next.code).apply()
         AppStrings.current = AppStrings.forLanguage(next)
         _uiState.update { it.copy(languageCode = next.code) }
+    }
+
+    fun toggleTheme() {
+        val current = AppThemeOption.fromId(_uiState.value.themeId)
+        val next = current.toggled()
+        prefs.edit().putString(KEY_THEME, next.id).apply()
+        _uiState.update { it.copy(themeId = next.id) }
     }
 
     fun addVideos(uris: List<Uri>) {
@@ -463,5 +477,6 @@ class JoinViewModel(application: Application) : AndroidViewModel(application) {
     companion object {
         private const val PREFS_NAME = "joinvid_prefs"
         private const val KEY_LANGUAGE = "language"
+        private const val KEY_THEME = "theme"
     }
 }
